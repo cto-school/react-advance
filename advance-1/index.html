@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Advance 1: useEffect & Side Effects</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; color: #1a1a2e; line-height: 1.6; padding: 20px; }
+        h1 { text-align: center; color: #16213e; margin-bottom: 10px; font-size: 2rem; }
+        h2 { color: #0f3460; margin-bottom: 12px; font-size: 1.4rem; border-bottom: 2px solid #e94560; padding-bottom: 6px; }
+        h3 { color: #16213e; margin-bottom: 8px; font-size: 1.1rem; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 1rem; }
+        .section { background: #ffffff; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-left: 4px solid #e94560; }
+        .section.exercise { border-left-color: #0f3460; background: #fafbff; }
+        .example-output { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 16px; margin-top: 12px; }
+        button { padding: 8px 18px; margin: 4px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; font-weight: 500; transition: background-color 0.2s, transform 0.1s; }
+        button:hover { transform: translateY(-1px); }
+        button:active { transform: translateY(0); }
+        .btn-primary { background-color: #e94560; color: white; }
+        .btn-primary:hover { background-color: #c73652; }
+        .btn-secondary { background-color: #0f3460; color: white; }
+        .btn-secondary:hover { background-color: #0a264a; }
+        .btn-danger { background-color: #dc3545; color: white; padding: 4px 12px; font-size: 0.85rem; }
+        .btn-danger:hover { background-color: #b02a37; }
+        .btn-reset { background-color: #6c757d; color: white; }
+        .btn-reset:hover { background-color: #565e64; }
+        .btn-success { background-color: #28a745; color: white; }
+        .btn-success:hover { background-color: #218838; }
+        input[type="text"], input[type="email"], textarea { padding: 10px 14px; border: 2px solid #dee2e6; border-radius: 6px; font-size: 0.95rem; font-family: inherit; width: 100%; max-width: 400px; transition: border-color 0.2s; }
+        input[type="text"]:focus, input[type="email"]:focus, textarea:focus { outline: none; border-color: #e94560; }
+        .counter-display { font-size: 3rem; font-weight: bold; text-align: center; padding: 20px; min-width: 120px; }
+        .counter-buttons { display: flex; justify-content: center; gap: 8px; }
+        .timer-display { font-size: 2.5rem; font-weight: bold; text-align: center; padding: 16px; font-family: 'Courier New', monospace; color: #0f3460; }
+        .timer-buttons { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+        .mouse-tracker { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; padding: 20px; text-align: center; font-size: 1.2rem; }
+        .mouse-tracker .coords { font-size: 2rem; font-weight: bold; font-family: 'Courier New', monospace; margin-top: 8px; }
+        .typing-indicator { color: #28a745; font-style: italic; font-size: 0.9rem; margin-top: 8px; min-height: 24px; }
+        .clock-display { font-size: 2.5rem; font-weight: bold; text-align: center; padding: 20px; font-family: 'Courier New', monospace; color: #e94560; background: #1a1a2e; border-radius: 8px; }
+        .note { background: #fff3cd; border: 1px solid #ffc107; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.9rem; color: #664d03; }
+        .info-box { background: #d1ecf1; border: 1px solid #bee5eb; border-radius: 6px; padding: 10px 14px; margin-top: 12px; font-size: 0.9rem; color: #0c5460; }
+        code { background: #e9ecef; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <h1>Advance 1: useEffect & Side Effects</h1>
+    <p class="subtitle">Handling timers, event listeners, and document updates with useEffect</p>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script type="text/babel">
+const { useState, useEffect } = React;
+
+// --- EXAMPLE: Document Title Updater ---
+// useEffect with [count] dependency updates document.title when count changes.
+
+function DocumentTitle() {
+    const [count, setCount] = useState(0);
+
+    // Runs every time count changes
+    useEffect(() => {
+        document.title = `Count: ${count}`;
+    }, [count]);
+
+    return (
+        <div className="section">
+            <h2>Example: Document Title Updater</h2>
+            <p>
+                Click the button and watch the <strong>browser tab title</strong> change
+                to show the current count.
+            </p>
+            <div className="example-output">
+                <div className="counter-display" style={{ color: "#0f3460" }}>
+                    {count}
+                </div>
+                <div className="counter-buttons">
+                    <button className="btn-primary" onClick={() => setCount(count + 1)}>
+                        + Increment
+                    </button>
+                    <button className="btn-reset" onClick={() => setCount(0)}>
+                        Reset
+                    </button>
+                </div>
+                <div className="info-box">
+                    <strong>How it works:</strong> <code>useEffect(() =&gt; {"{...}"}, [count])</code> runs
+                    the effect every time <code>count</code> changes. Inside, we set <code>document.title</code>.
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// --- EXERCISE: Timer with Start/Stop ---
+// Use setInterval inside useEffect with [isRunning] dependency.
+// Return a cleanup function that calls clearInterval.
+// State: seconds (number), isRunning (boolean).
+// Helper: formatTime(totalSeconds) converts to "MM:SS" format.
+
+function Timer() {
+    return (
+        <div className="section exercise">
+            <h2>Exercise: Timer with Start/Stop</h2>
+            <p>Build a timer that counts up every second with start/stop controls.</p>
+            <div className="example-output">
+                <div className="note">
+                    Use <code>setInterval</code> inside <code>useEffect</code> with <code>[isRunning]</code> dependency.
+                    Return a cleanup function that calls <code>clearInterval</code>.
+                    Use <code>setSeconds(prev =&gt; prev + 1)</code> to avoid stale closures.
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// --- EXERCISE: Mouse Position Tracker ---
+// Track mouse position with addEventListener/removeEventListener in useEffect.
+// State: position {x, y}, isTracking (boolean).
+
+function MouseTracker() {
+    return (
+        <div className="section exercise">
+            <h2>Exercise: Mouse Position Tracker</h2>
+            <p>Track and display the mouse cursor's X,Y position in real-time.</p>
+            <div className="example-output">
+                <div className="note">
+                    Use <code>window.addEventListener("mousemove", handler)</code> inside <code>useEffect</code>.
+                    Return a cleanup function that calls <code>removeEventListener</code>.
+                    Add a toggle button to start/stop tracking.
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// --- EXERCISE: Live Clock ---
+// Use setInterval + new Date() to show current time updating every second.
+// State: time (Date object). Display with toLocaleTimeString().
+
+function LiveClock() {
+    return (
+        <div className="section exercise">
+            <h2>Exercise: Live Clock</h2>
+            <p>Build a clock that displays the current time and updates every second.</p>
+            <div className="example-output">
+                <div className="note">
+                    Use <code>useState(new Date())</code> and <code>setInterval</code> inside{" "}
+                    <code>useEffect</code> with empty <code>[]</code> dependency.
+                    Clean up the interval on unmount.
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// --- EXERCISE: Mount/Unmount Logger ---
+// Create a child component that logs mount/unmount to console using useEffect with [].
+// Parent has a button to show/hide the child.
+
+function MountLogger() {
+    return (
+        <div className="section exercise">
+            <h2>Exercise: Mount/Unmount Logger</h2>
+            <p>
+                Build a parent with a button that shows/hides a child component.
+                The child should log to the console when it mounts and unmounts.
+            </p>
+            <div className="example-output">
+                <div className="note">
+                    Create a ChildComponent with <code>useEffect(() =&gt; {"{ ... return () => ... }"}, [])</code>.
+                    Use <code>{"showChild && <ChildComponent />"}</code> for conditional rendering.
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// --- EXERCISE: Typing Indicator ---
+// Show "User is typing..." for 1 second after each keystroke using setTimeout + cleanup.
+// State: text (string), isTyping (boolean). Dependencies: [isTyping, text].
+
+function TypingIndicator() {
+    return (
+        <div className="section exercise">
+            <h2>Exercise: Typing Indicator</h2>
+            <p>
+                Build an input that shows "User is typing..." for 1 second after each
+                keystroke. The indicator disappears when typing stops.
+            </p>
+            <div className="example-output">
+                <div className="note">
+                    Use <code>setTimeout</code> inside <code>useEffect</code> with <code>[isTyping, text]</code> dependency.
+                    Return a cleanup function that calls <code>clearTimeout</code> to reset the timer on each keystroke.
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// --- BONUS EXERCISE: localStorage Sync ---
+// Build a text input that persists across page refreshes using localStorage.
+// Initialize with localStorage.getItem, save with useEffect on text change.
+
+function LocalStorageSync() {
+    return (
+        <div className="section exercise">
+            <h2>Bonus: localStorage Sync</h2>
+            <p>
+                Build a text input that persists across page refreshes using{" "}
+                <code>localStorage</code>.
+            </p>
+            <div className="example-output">
+                <div className="note">
+                    Initialize with <code>{"useState(() => localStorage.getItem(\"savedText\") || \"\")"}</code>.
+                    Use <code>useEffect</code> with <code>[text]</code> to save on changes. Add a Clear button.
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// --- APP ---
+function App() {
+    return (
+        <div>
+            <DocumentTitle />
+
+            <h2 style={{
+                textAlign: "center",
+                color: "#0f3460",
+                margin: "32px 0 16px",
+                fontSize: "1.5rem"
+            }}>
+                Exercises - Your Turn!
+            </h2>
+            <Timer />
+            <MouseTracker />
+            <LiveClock />
+            <MountLogger />
+            <TypingIndicator />
+            <LocalStorageSync />
+        </div>
+    );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+    </script>
+</body>
+</html>

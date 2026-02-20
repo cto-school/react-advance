@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advance 4: Authentication</title>
+    <style>
+        /* RESET & BASE */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
+
+        /* HEADER */
+        .app-header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15); }
+        .app-header h1 { font-size: 20px; font-weight: 600; }
+        .header-user { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+        .header-user span { opacity: 0.85; }
+
+        /* NAVIGATION TABS */
+        .nav-tabs { display: flex; background: white; border-bottom: 2px solid #e8e8e8; padding: 0 24px; }
+        .nav-tab { padding: 12px 20px; cursor: pointer; border: none; background: none; font-size: 14px; font-weight: 500; color: #666; border-bottom: 3px solid transparent; transition: all 0.2s; }
+        .nav-tab:hover { color: #1a1a2e; background: #f8f8f8; }
+        .nav-tab.active { color: #0f3460; border-bottom-color: #0f3460; }
+
+        /* LAYOUT CONTAINERS */
+        .container { max-width: 480px; margin: 60px auto; padding: 0 20px; }
+        .main-content { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+
+        /* AUTH FORMS */
+        .auth-card { background: white; border-radius: 12px; padding: 40px 32px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .auth-card h2 { font-size: 24px; margin-bottom: 8px; color: #1a1a2e; }
+        .auth-card .subtitle { color: #666; font-size: 14px; margin-bottom: 28px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 6px; }
+        .form-group input { width: 100%; padding: 10px 14px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; transition: border-color 0.2s; outline: none; }
+        .form-group input:focus { border-color: #0f3460; }
+        .btn { display: inline-block; padding: 11px 24px; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: #0f3460; color: white; width: 100%; }
+        .btn-primary:hover { background: #1a4a7a; }
+        .btn-primary:disabled { background: #999; cursor: not-allowed; }
+        .btn-secondary { background: transparent; color: #0f3460; border: 2px solid #0f3460; }
+        .btn-secondary:hover { background: #0f3460; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-sm { padding: 6px 14px; font-size: 13px; }
+        .switch-text { text-align: center; margin-top: 20px; font-size: 14px; color: #666; }
+        .switch-text a { color: #0f3460; cursor: pointer; text-decoration: none; font-weight: 600; }
+        .switch-text a:hover { text-decoration: underline; }
+
+        /* MESSAGES */
+        .message { padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; font-weight: 500; }
+        .message-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .message-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .message-info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+
+        /* DASHBOARD */
+        .welcome-banner { background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%); color: white; padding: 30px; border-radius: 12px; margin-bottom: 24px; }
+        .welcome-banner h2 { font-size: 22px; margin-bottom: 6px; }
+        .welcome-banner p { opacity: 0.85; font-size: 14px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); }
+        .stat-card .stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 6px; }
+        .stat-card .stat-value { font-size: 24px; font-weight: 700; color: #1a1a2e; }
+        .stat-card .stat-icon { font-size: 28px; margin-bottom: 8px; }
+
+        /* INFO CARD */
+        .info-card { background: white; border-radius: 10px; padding: 24px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); margin-bottom: 20px; }
+        .info-card h3 { font-size: 16px; margin-bottom: 16px; color: #1a1a2e; padding-bottom: 10px; border-bottom: 2px solid #f0f0f0; }
+        .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f5f5f5; font-size: 14px; }
+        .info-row:last-child { border-bottom: none; }
+        .info-row .label { color: #888; font-weight: 500; }
+        .info-row .value { color: #1a1a2e; font-weight: 600; }
+
+        /* TOKEN DISPLAY */
+        .token-display { background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 16px; margin-top: 16px; }
+        .token-display h4 { font-size: 13px; color: #666; margin-bottom: 8px; }
+        .token-text { font-family: 'Courier New', monospace; font-size: 11px; color: #333; word-break: break-all; background: #fff; padding: 10px; border-radius: 6px; border: 1px solid #ddd; max-height: 80px; overflow-y: auto; }
+
+        /* LOADING */
+        .loading { text-align: center; padding: 40px; color: #888; font-size: 16px; }
+        .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid #e0e0e0; border-top-color: #0f3460; border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 10px; vertical-align: middle; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            .container { margin: 30px auto; padding: 0 16px; }
+            .auth-card { padding: 28px 20px; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+const API_URL = 'http://localhost:5000/api';
+const { useState, useEffect } = React;
+
+// --- Helper: Authorization headers with JWT token ---
+function getAuthHeaders() {
+    const token = localStorage.getItem('token');
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+    };
+}
+
+// --- Register Component ---
+function Register({ onSwitchToLogin }) {
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [message, setMessage] = useState(null);
+    const [loading, setLoading] = useState(false);
+
+    async function handleSubmit(e) {
+        e.preventDefault();
+        setMessage(null);
+        setLoading(true);
+
+        try {
+            const response = await fetch(API_URL + '/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password })
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                setMessage({ type: 'success', text: data.message + ' You can now login.' });
+                setName('');
+                setEmail('');
+                setPassword('');
+            } else {
+                setMessage({ type: 'error', text: data.message });
+            }
+        } catch (error) {
+            setMessage({ type: 'error', text: 'Cannot connect to server. Is the Flask backend running?' });
+        }
+        setLoading(false);
+    }
+
+    return (
+        <div className="container">
+            <div className="auth-card">
+                <h2>Create Account</h2>
+                <p className="subtitle">Register to get started</p>
+
+                {message && (
+                    <div className={`message message-${message.type}`}>{message.text}</div>
+                )}
+
+                <form onSubmit={handleSubmit}>
+                    <div className="form-group">
+                        <label>Full Name</label>
+                        <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your full name" required />
+                    </div>
+                    <div className="form-group">
+                        <label>Email Address</label>
+                        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter your email" required />
+                    </div>
+                    <div className="form-group">
+                        <label>Password</label>
+                        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Min 6 characters" minLength="6" required />
+                    </div>
+                    <button type="submit" className="btn btn-primary" disabled={loading}>
+                        {loading ? 'Registering...' : 'Register'}
+                    </button>
+                </form>
+
+                <p className="switch-text">
+                    Already have an account?{' '}
+                    <a onClick={onSwitchToLogin}>Login here</a>
+                </p>
+            </div>
+        </div>
+    );
+}
+
+// --- Login Component ---
+function Login({ onLogin, onSwitchToRegister }) {
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [message, setMessage] = useState(null);
+    const [loading, setLoading] = useState(false);
+
+    async function handleSubmit(e) {
+        e.preventDefault();
+        setMessage(null);
+        setLoading(true);
+
+        try {
+            const response = await fetch(API_URL + '/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                onLogin(data.user);
+            } else {
+                setMessage({ type: 'error', text: data.message });
+            }
+        } catch (error) {
+            setMessage({ type: 'error', text: 'Cannot connect to server. Is the Flask backend running?' });
+        }
+        setLoading(false);
+    }
+
+    return (
+        <div className="container">
+            <div className="auth-card">
+                <h2>Welcome Back</h2>
+                <p className="subtitle">Login to your account</p>
+
+                {message && (
+                    <div className={`message message-${message.type}`}>{message.text}</div>
+                )}
+
+                <form onSubmit={handleSubmit}>
+                    <div className="form-group">
+                        <label>Email Address</label>
+                        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter your email" required />
+                    </div>
+                    <div className="form-group">
+                        <label>Password</label>
+                        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" required />
+                    </div>
+                    <button type="submit" className="btn btn-primary" disabled={loading}>
+                        {loading ? 'Logging in...' : 'Login'}
+                    </button>
+                </form>
+
+                <p className="switch-text">
+                    Don't have an account?{' '}
+                    <a onClick={onSwitchToRegister}>Register here</a>
+                </p>
+            </div>
+        </div>
+    );
+}
+
+// --- Dashboard Component (Protected) ---
+// Fetches /api/dashboard with JWT token. Handles 401 by logging out.
+
+function Dashboard({ user, onLogout, onNavigate }) {
+    const [dashboardData, setDashboardData] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => { fetchDashboard(); }, []);
+
+    async function fetchDashboard() {
+        try {
+            const response = await fetch(API_URL + '/dashboard', {
+                headers: getAuthHeaders()
+            });
+
+            if (response.status === 401) {
+                setError('Session expired. Please login again.');
+                setTimeout(() => onLogout(), 2000);
+                return;
+            }
+
+            const data = await response.json();
+            setDashboardData(data);
+        } catch (error) {
+            setError('Cannot connect to server.');
+        }
+        setLoading(false);
+    }
+
+    if (loading) {
+        return (
+            <div className="main-content">
+                <div className="loading"><span className="spinner"></span>Loading dashboard...</div>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="main-content">
+                <div className="message message-error">{error}</div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="main-content">
+            <div className="welcome-banner">
+                <h2>{dashboardData.message}</h2>
+                <p>Your authentication is working. The server verified your JWT token.</p>
+            </div>
+
+            <div className="stats-grid">
+                <div className="stat-card">
+                    <div className="stat-label">Account Status</div>
+                    <div className="stat-value" style={{ color: '#27ae60' }}>
+                        {dashboardData.stats.account_status.toUpperCase()}
+                    </div>
+                </div>
+                <div className="stat-card">
+                    <div className="stat-label">Total Logins</div>
+                    <div className="stat-value">{dashboardData.stats.total_logins}</div>
+                </div>
+                <div className="stat-card">
+                    <div className="stat-label">Last Login</div>
+                    <div className="stat-value" style={{ fontSize: '14px' }}>
+                        {new Date(dashboardData.stats.last_login).toLocaleString()}
+                    </div>
+                </div>
+            </div>
+
+            <div className="info-card">
+                <h3>Logged In User</h3>
+                <div className="info-row">
+                    <span className="label">User ID</span>
+                    <span className="value">{dashboardData.user.id}</span>
+                </div>
+                <div className="info-row">
+                    <span className="label">Name</span>
+                    <span className="value">{dashboardData.user.name}</span>
+                </div>
+            </div>
+
+            <div className="info-card">
+                <h3>Your JWT Token</h3>
+                <p style={{ fontSize: '13px', color: '#666', marginBottom: '12px' }}>
+                    This token was sent in the Authorization header to access this page.
+                    Copy it and decode it at <strong>jwt.io</strong> to see its contents.
+                </p>
+                <div className="token-display">
+                    <div className="token-text">{localStorage.getItem('token')}</div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// --- EXERCISE: Profile Component ---
+// Fetch /api/profile with JWT token. Display user's id, name, email, created_at.
+// Handle 401 by calling onLogout. Use getAuthHeaders() for the Authorization header.
+
+// function Profile({ onLogout }) {
+//     const [profile, setProfile] = useState(null);
+//     const [loading, setLoading] = useState(true);
+//
+//     useEffect(() => {
+//         // Fetch from API_URL + '/profile'
+//         // Use getAuthHeaders() for the headers
+//     }, []);
+//
+//     return (
+//         <div className="main-content">
+//             {/* Your profile UI here */}
+//         </div>
+//     );
+// }
+
+// --- App Component ---
+function App() {
+    const [user, setUser] = useState(null);
+    const [page, setPage] = useState('login');
+
+    // Restore session from localStorage on mount
+    useEffect(() => {
+        const token = localStorage.getItem('token');
+        const savedUser = localStorage.getItem('user');
+        if (token && savedUser) {
+            try {
+                const userData = JSON.parse(savedUser);
+                setUser(userData);
+                setPage('dashboard');
+            } catch (e) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+            }
+        }
+    }, []);
+
+    function handleLogin(userData) {
+        setUser(userData);
+        setPage('dashboard');
+    }
+
+    function handleLogout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        setUser(null);
+        setPage('login');
+    }
+
+    function navigate(pageName) {
+        setPage(pageName);
+    }
+
+    // Not logged in: show Login or Register
+    if (!user) {
+        if (page === 'register') {
+            return (
+                <div>
+                    <div className="app-header"><h1>Auth Demo</h1></div>
+                    <Register onSwitchToLogin={() => setPage('login')} />
+                </div>
+            );
+        }
+        return (
+            <div>
+                <div className="app-header"><h1>Auth Demo</h1></div>
+                <Login onLogin={handleLogin} onSwitchToRegister={() => setPage('register')} />
+            </div>
+        );
+    }
+
+    // Logged in: show Header + Navigation + Content
+    return (
+        <div>
+            <div className="app-header">
+                <h1>Auth Demo</h1>
+                <div className="header-user">
+                    <span>Logged in as <strong>{user.name}</strong></span>
+                    <button className="btn btn-danger btn-sm" onClick={handleLogout}>Logout</button>
+                </div>
+            </div>
+
+            <div className="nav-tabs">
+                <button className={`nav-tab ${page === 'dashboard' ? 'active' : ''}`} onClick={() => navigate('dashboard')}>
+                    Dashboard
+                </button>
+                <button className={`nav-tab ${page === 'profile' ? 'active' : ''}`} onClick={() => navigate('profile')}>
+                    Profile
+                </button>
+            </div>
+
+            {page === 'dashboard' && (
+                <Dashboard user={user} onLogout={handleLogout} onNavigate={navigate} />
+            )}
+
+            {page === 'profile' && (
+                <div className="main-content">
+                    <div className="message message-info">
+                        Profile page is an exercise. Build the Profile component that fetches data from /api/profile.
+                    </div>
+                    <div className="info-card">
+                        <h3>Exercise: Build the Profile Component</h3>
+                        <p style={{ fontSize: '14px', color: '#666', lineHeight: '1.6' }}>
+                            1. Uncomment the Profile component in script.js<br/>
+                            2. Use useEffect to fetch from {API_URL}/profile<br/>
+                            3. Include the Authorization header with getAuthHeaders()<br/>
+                            4. Display the user's name, email, and created_at<br/>
+                            5. Handle loading and error states
+                        </p>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+    </script>
+</body>
+</html>

@@ -30,23 +30,19 @@ repo/
 ├── advance-1/       ⭐ useEffect & Side Effects
 │   ├── index.html
 │   ├── script.js
-│   ├── chapter.txt
 │   └── README.md
 │
 ├── advance-2/       ⭐⭐ Fetching Data from APIs
 │   ├── index.html
 │   ├── script.js
-│   ├── chapter.txt
 │   └── README.md
 │
 ├── advance-3/       ⭐⭐⭐ React Router & Navigation
 │   ├── index.html
 │   ├── script.js
-│   ├── chapter.txt
 │   └── README.md
 │
 ├── advance-4/       ⭐⭐⭐⭐ Authentication (React + Flask)
-│   ├── chapter.txt
 │   ├── README.md
 │   ├── backend/
 │   │   ├── app.py
@@ -59,7 +55,6 @@ repo/
 │   ├── index.html
 │   ├── style.css
 │   ├── script.js
-│   ├── chapter.txt
 │   └── README.md
 │
 └── README.md        📖 This file
@@ -80,12 +75,11 @@ repo/
 
 1. **Clone or download** this repository to your computer
 2. **Start with Advance 1** - open the `advance-1` folder
-3. **Read `chapter.txt`** first to understand the concepts
-4. **Open `index.html`** in your browser to see the working examples
-5. **Open `script.js`** in your code editor to study the code (reference copy)
-6. **Progress sequentially** - each module builds on the previous
-7. **For Advance 4** - set up the Flask backend (see below)
-8. **Finish with Advance 5** - the final project combining everything
+3. **Open `index.html`** in your browser to see the working examples
+4. **Open `script.js`** in your code editor to study the code (reference copy)
+5. **Progress sequentially** - each module builds on the previous
+6. **For Advance 4** - set up the Flask backend (see below)
+7. **Finish with Advance 5** - the final project combining everything
 
 ### Running the Code (Step by Step)
 
@@ -224,11 +218,10 @@ Build a complete Expense Tracker combining all concepts:
 ## Tips for Success
 
 1. **Complete React Basics first** - this course assumes that knowledge
-2. **Read the chapter.txt first** - understand concepts before coding
-3. **Check the Network tab** - inspect API requests and responses in DevTools
-4. **Use console.log()** - debug data flow and state changes
-5. **Handle errors** - always add loading and error states for API calls
-6. **Clean up effects** - always return cleanup functions from useEffect
+2. **Check the Network tab** - inspect API requests and responses in DevTools
+3. **Use console.log()** - debug data flow and state changes
+4. **Handle errors** - always add loading and error states for API calls
+5. **Clean up effects** - always return cleanup functions from useEffect
 
 ---
 
